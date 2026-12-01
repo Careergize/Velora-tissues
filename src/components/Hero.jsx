@@ -1,0 +1,5 @@
+import { Link } from 'react-router-dom';
+import { Leaf } from 'lucide-react';
+import { Reveal } from './SectionHeading';
+import { ProductVisual } from './ProductCard';
+export default function Hero(){return <section className="hero hero-v2"><div className="hero-art"><ProductVisual hero/></div><div className="wrap hero-content"><Reveal><span className="hero-kicker"><Leaf size={15}/> THE ART OF EVERYDAY CARE</span><h1>Pure Comfort.<br/>Crafted with<br/><em>Care.</em></h1><p>Little essentials. A softer everyday.<br/>Discover thoughtfully made tissue products for your home, your business, and every moment in between.</p><div className="hero-actions"><Link className="button" to="/products">Explore Our Products</Link><Link className="quiet-link" to="/about">The Velora Story</Link></div><div className="hero-note"><Leaf size={23} strokeWidth={1}/><span>Considered essentials.<br/><strong>Care in every detail.</strong></span></div></Reveal></div><div className="hero-caption">QUALITY YOU CAN FEEL. PURITY YOU CAN TRUST.<span>THE VELORA COLLECTION</span></div></section>}
