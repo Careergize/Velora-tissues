@@ -1,7 +1,7 @@
 import {Link} from 'react-router-dom';
 import {Leaf,HeartHandshake,Layers,Building2} from 'lucide-react';
-import SectionHeading,{Reveal} from '../components/SectionHeading';
-import {CTA,ManufacturingBlock} from './Home';
+import {Reveal} from '../components/SectionHeading';
+import {CTA} from './Home';
 import {company,products} from '../data/products';
 import './About.css';
 const principles=[
@@ -18,4 +18,4 @@ export default function About(){return <div className="velora-about">
 <section className="wrap about-principles"><div className="about-section-heading"><span className="eyebrow">WHAT GUIDES US</span><h2>Experience is our foundation.<br/><em>Care is our way forward.</em></h2></div><div className="about-principle-grid">{principles.map(([Icon,title,copy])=><Reveal key={title}><Icon size={29} strokeWidth={1.4}/><h3>{title}</h3><p>{copy}</p></Reveal>)}</div></section>
 <section className="wrap about-range"><div className="about-range-intro"><span className="eyebrow">THE VELORA FAMILY OF ESSENTIALS</span><h2>For every space.<br/><em>For the everyday.</em></h2><p>Explore five collections for home, personal care, hospitality and shared spaces.</p><Link className="button" to="/products">Explore the collection</Link></div><div className="about-range-list">{products.map(p=><Link key={p.id} to={'/products/'+p.id}><span>{p.name}</span><small>{p.sizes?'Six sizes, all in cm':p.category}</small></Link>)}</div></section>
 <section className="about-brand-signoff"><img src="/images/velora-logo.png" alt="Velora — Gentle by nature"/><p>A subsidiary of Shastha Trading. Established in {company.established}.</p></section><CTA/></div>}
-export function Manufacturing(){return <><section className="page-banner wrap"><SectionHeading eyebrow="MANUFACTURING PHILOSOPHY" title={<>Precision in every sheet.<br/><em>Care at every step.</em></>}>A thoughtful approach to materials, process, quality and delivery.</SectionHeading></section><ManufacturingBlock/><section className="wrap about-values">{[['Materials & preparation','The foundation of our approach is selecting materials around the intended product and its use.'],['Production & conversion','Our process philosophy prioritises consistent converting, careful handling and hygienic working practices.'],['Quality control','Product requirements inform checks across the manufacturing process and finished packaging.'],['Packaging & distribution','We consider protection, handling and practical delivery needs as part of the complete product experience.']].map(([a,b])=><Reveal key={a}><h3>{a}</h3><p>{b}</p></Reveal>)}</section><p className="wrap fine">Photography is illustrative. Facility details, machinery specifications, capacity and certifications are awaiting company confirmation.</p><CTA/></>}
+export {default as Manufacturing} from './Manufacturing';

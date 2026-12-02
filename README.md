@@ -12,7 +12,7 @@ npm run build
 
 Update `src/data/products.js` with confirmed company details, product specifications and statistics. Product enquiries and the contact form use WhatsApp at +91 8640990099. The form validates the entered details and opens a prefilled WhatsApp message. Customers review the message and press Send in WhatsApp; opening the link alone does not send it.
 
-Product compositions are original AI-generated concepts, not photographs of actual Velora products. Manufacturing and forest photographs are illustrative remote Unsplash assets. Replace with licensed company photography before a commercial launch. Contact details, social links, map, unverified figures and certifications have deliberately not been invented. Mission and vision text are proposed editable brand copy.
+Product compositions are original AI-generated concepts, not photographs of actual Velora products. Manufacturing photos in public/images/manufacturing are real company photos supplied by the owner and are used on the production-unit page and homepage. Contact details, social links, map, unverified figures and certifications have deliberately not been invented. Mission and vision text are proposed editable brand copy.
 
 Static hosting should route unknown URLs to index.html for React Router.
 
