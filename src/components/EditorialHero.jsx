@@ -3,12 +3,13 @@ import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Pause, Play, Leaf } from 'lucide-react';
 import { useReducedMotion } from 'framer-motion';
 import './EditorialHero.css';
+import {ProductVisual} from './ProductCard';
 
 const slides = [
   {word:'Softness',name:'Facial Tissues',short:'Facial',id:'facial-tissues',color:'#6f8867',position:'0% 0%',caption:'A little softness. Right where you need it.'},
   {word:'Comfort',name:'Toilet Tissue Rolls',short:'Toilet Rolls',id:'toilet-tissue',color:'#8aa49a',position:'100% 0%',caption:'Comfort in the simplest moments.'},
-  {word:'Fresh',name:'Kitchen Paper Towels',short:'Kitchen',id:'kitchen-towels',color:'#a5ad87',position:'0% 100%',caption:'For the beautifully messy, and the fresh starts.'},
-  {word:'Gather',name:'Paper Napkins',short:'Napkins',id:'paper-napkins',color:'#b89e89',position:'100% 100%',caption:'Thoughtful details. Beautifully shared.'},
+  {word:'Fresh',name:'M Fold Tissues',short:'M Fold',id:'m-fold-tissues',color:'#a5ad87',position:'0% 100%',caption:'Considered care for shared spaces.'},
+  {word:'Gather',name:'Tissue Napkins',short:'Napkins',id:'paper-napkins',color:'#b89e89',position:'100% 100%',caption:'Thoughtful details. Beautifully shared.'},
 ];
 const times=[0,.031,.134,.206,.278,.34,.412,.485,.546,.583,.62,.69,.79,.85,.93,1];
 const cover=[0,.006,.012,.023,.047,.07,.105,.158,.246,.55,.825,.9,.94,.956,.975,1];
@@ -42,7 +43,7 @@ export default function EditorialHero(){
     <div className="editorial-panels">{slides.map((s,i)=><div key={s.id} ref={el=>panels.current[i]=el} className={'editorial-slide'+(i===active?' is-current':'')} aria-hidden={i!==active} style={{background:s.color,'--sprite-position':s.position,'--variant-color':s.color}}><div className="editorial-frame">
       <div className="editorial-layer word-layer"><span className={'editorial-word word-'+i}>{s.word}</span></div>
       <div className="editorial-layer shadow-layer"><i className="product-floor-shadow"/><i className="prop-floor-shadow left"/><i className="prop-floor-shadow right"/></div>
-      <div className="editorial-layer object-layer"><div className="editorial-product" role="img" aria-label={'Illustrative Velora '+s.name+' product concept'}>{!assetReady&&<div className="editorial-placeholder"><img src="/images/velora-hero.png" alt=""/></div>}</div></div>
+      <div className="editorial-layer object-layer"><div className={'editorial-product'+(s.id==='m-fold-tissues'?' editorial-mfold':'')} role="img" aria-label={'Illustrative Velora '+s.name+' product concept'}>{s.id==='m-fold-tissues'?<ProductVisual type="mfold"/>:<img className="editorial-velora-badge" src="/images/velora-logo.png" alt=""/>}{!assetReady&&s.id!=='m-fold-tissues'&&<div className="editorial-placeholder"><img src="/images/velora-hero.png" alt=""/></div>}</div></div>
       <div className="editorial-layer props-layer">{props.map((p,j)=><span key={j} className={'editorial-prop prop-'+p.kind} style={{left:`calc(${p.x} * var(--slider-u))`,top:`calc(${p.y} * var(--slider-u))`,width:`calc(${p.w} * var(--slider-u))`,'--base-rotation':p.rot+'deg','--bob-time':`${3.2+j*.31}s`,'--bob-delay':`${-j*.59}s`}}><i/></span>)}</div>
       <div className="editorial-layer corner-layer"><span className="editorial-corner corner-left"><i/></span><span className="editorial-corner corner-right"><i/></span></div>
     </div></div>)}</div>
