@@ -73,6 +73,7 @@ export const company = {
   email: '',
   phone: '8640990099',
   phoneHref: 'tel:+918640990099',
+  supportEmail: 'support@veloratissues.com',
   whatsapp: '918640990099',
   address: 'Nina Towers, Devipuram, Edavacode, Powdikonam PO – 695588, Trivandrum, Kerala, India',
 };
