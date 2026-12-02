@@ -1,6 +1,26 @@
-import {Mail,Phone,MapPin,MessageCircle} from 'lucide-react';
+import { Phone, MapPin, MessageCircle } from 'lucide-react';
+import Breadcrumbs from '../components/Breadcrumbs';
 import SectionHeading from '../components/SectionHeading';
 import ContactForm from '../components/ContactForm';
-import {company} from '../data/products';
-import {whatsappEnquiry} from '../utils/whatsapp';
-export default function Contact(){const mapUrl='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(company.address);return <><section className="page-banner wrap"><SectionHeading eyebrow="HERE TO HELP" title={<>Good things start<br/>with a <em>conversation.</em></>}>Product questions, partnership ideas or a specific requirement. Let’s connect.</SectionHeading></section><section className="contact-layout wrap"><aside><span className="eyebrow">CONTACT VELORA</span><h2>A personal touch.<br/>From the first hello.</h2><p>We welcome enquiries from businesses, distributors, hospitality partners and everyone looking for thoughtful tissue solutions.</p><div className="contact-row"><Phone/><div><h4>Call our team</h4><p><a className="contact-detail-link" href={company.phoneHref}>{company.phone}</a></p></div></div><div className="contact-row"><MapPin/><div><h4>Visit us</h4><address className="contact-address">{company.address}</address></div></div>{company.email&&<div className="contact-row"><Mail/><div><h4>Business enquiries</h4><p><a href={'mailto:'+company.email}>{company.email}</a></p></div></div>}{company.whatsapp&&<a className="outline-button" href={whatsappEnquiry()} target="_blank" rel="noopener noreferrer"><MessageCircle size={18}/>Enquire on WhatsApp</a>}<a className="map-placeholder contact-map-link" href={mapUrl} target="_blank" rel="noopener noreferrer"><MapPin size={30}/><span>Find Velora</span><small>Search our address on Google Maps</small></a></aside><ContactForm/></section></>}
+import { company } from '../data/products';
+import { whatsappEnquiry } from '../utils/whatsapp';
+
+export default function Contact() {
+  const mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(company.address);
+  return (
+    <div className="wrap contact-page">
+      <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Contact & Enquiries' }]} />
+      <section className="contact-layout">
+        <div>
+          <SectionHeading as="h1" eyebrow="Contact & enquiries" title={<>Let’s talk <em>Velora.</em></>}>
+            Ask about products, bulk pricing or distribution.
+          </SectionHeading>
+          <div className="contact-row"><Phone size={20} aria-hidden="true" /><div><h2>Call our team</h2><a href={company.phoneHref}>+91 {company.phone}</a></div></div>
+          <div className="contact-row"><MapPin size={20} aria-hidden="true" /><div><h2>Find Velora</h2><address>{company.address}</address><a className="text-link" href={mapUrl} target="_blank" rel="noopener noreferrer">Open in Google Maps</a></div></div>
+          <a className="outline-button" href={whatsappEnquiry()}><MessageCircle size={18} aria-hidden="true" /> Open WhatsApp</a>
+        </div>
+        <ContactForm />
+      </section>
+    </div>
+  );
+}

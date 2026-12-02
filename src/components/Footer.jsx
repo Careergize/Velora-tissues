@@ -1,1 +1,30 @@
-import{Link}from'react-router-dom';import{Logo}from'./Navbar';import{products,company}from'../data/products';export default function Footer(){return <footer><div className="footer-grid wrap"><div><Logo/><p>Thoughtfully made.<br/>For a better everyday.</p><span className="fine">Quality. Care. Comfort.</span></div><div><h4>Explore Velora</h4>{[['/','Home'],['/about','About us'],['/manufacturing','Manufacturing'],['/contact','Contact']].map(([p,n])=><Link to={p} key={p}>{n}</Link>)}</div><div><h4>Our products</h4>{products.map(p=><Link key={p.id} to={'/products/'+p.id}>{p.name}</Link>)}</div><div><h4>Let’s connect</h4><p>For product information and<br/>business enquiries.</p><Link to="/contact" className="text-link">Talk to our team</Link><a className="footer-phone" href={company.phoneHref}>{company.phone}</a><address className="footer-address">{company.address}</address></div></div><div className="footer-bottom wrap"><span>© {new Date().getFullYear()} Velora Tissues. All rights reserved.</span><span>Made with care. Every day.</span></div></footer>}
+import { Link } from 'react-router-dom';
+import { Logo } from './Navbar';
+import { company, products, productPath } from '../data/products';
+
+export default function Footer() {
+  return (
+    <footer className="site-footer">
+      <div className="wrap footer-grid">
+        <div><Logo /><p>Pure comfort.<br />Crafted with care.</p></div>
+        <div>
+          <h2>Collection</h2>
+          {products.map(product => <Link key={product.id} to={productPath(product)}>{product.name}</Link>)}
+        </div>
+        <div>
+          <h2>Velora</h2>
+          <Link to="/about">About us</Link>
+          <Link to="/manufacturing">Quality & manufacturing</Link>
+          <Link to="/for-business">For business</Link>
+          <Link to="/contact">Contact</Link>
+        </div>
+        <div>
+          <h2>Get in touch</h2>
+          <a href={company.phoneHref}>+91 {company.phone}</a>
+          <address>{company.address}</address>
+        </div>
+      </div>
+      <div className="wrap footer-bottom">© {new Date().getFullYear()} Velora Tissues. All rights reserved.</div>
+    </footer>
+  );
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/products/paper-napkins", "destination": "/products/tissue-napkins", "permanent": true },
+    { "source": "/products/toilet-tissue", "destination": "/products/toilet-rolls", "permanent": true }
+  ],
+  "rewrites": [
+    { "source": "/products", "destination": "/products/index.html" },
+    { "source": "/products/:slug", "destination": "/products/:slug/index.html" },
+    { "source": "/about", "destination": "/about/index.html" },
+    { "source": "/manufacturing", "destination": "/manufacturing/index.html" },
+    { "source": "/for-business", "destination": "/for-business/index.html" },
+    { "source": "/contact", "destination": "/contact/index.html" }
+  ]
+}

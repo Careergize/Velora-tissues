@@ -1,18 +1,144 @@
-import {useState} from 'react';
-import {Link,useParams} from 'react-router-dom';
-import {Search,SlidersHorizontal,Layers,Leaf,PackageCheck} from 'lucide-react';
-import {products,napkinSizes} from '../data/products';
-import ProductCard,{ProductVisual} from '../components/ProductCard';
-import {CTA} from './Home';
+import { useState } from 'react';
+import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
+import Breadcrumbs from '../components/Breadcrumbs';
+import CatalogueCard from '../components/CatalogueCard';
+import BusinessClosing from '../components/BusinessClosing';
+import NapkinSizeGuide from '../components/NapkinSizeGuide';
+import SectionHeading from '../components/SectionHeading';
+import ProductCard, { BrandImage } from '../components/ProductCard';
+import ProductGallery from '../components/ProductGallery';
+import ProductOptions, { ProductSpecs } from '../components/ProductOptions';
+import { enquiryPath, findProduct, products, productPath } from '../data/products';
+import { productWhatsAppEnquiry } from '../utils/whatsapp';
 import './Products.css';
-import {whatsappEnquiry} from '../utils/whatsapp';
-export default function Products(){
-const[filter,setFilter]=useState('All products'),[query,setQuery]=useState(''),[sort,setSort]=useState('featured');
-const categories=['All products',...new Set(products.map(p=>p.category))];
-const visible=products.filter(p=>(filter==='All products'||p.category===filter)&&`${p.name} ${p.category} ${p.uses.join(' ')} ${(p.sizes||[]).join(' ')}`.toLowerCase().includes(query.trim().toLowerCase())).sort((a,b)=>sort==='az'?a.name.localeCompare(b.name):sort==='za'?b.name.localeCompare(a.name):0);
-const reset=()=>{setFilter('All products');setQuery('');setSort('featured')};
-return <><section className="catalogue-hero"><div className="wrap catalogue-hero-inner"><div><span className="eyebrow">THE VELORA COLLECTION</span><h1>Everyday essentials.<br/><em>Gentle by nature.</em></h1><p>From a beautifully set table to a fresh start.<br/>Find the right tissue for every moment.</p><a href="#collection" className="button">Explore the collection</a></div><div className="catalogue-feature"><ProductVisual type="napkin"/><span>TISSUE NAPKINS · SIX CONSIDERED SIZES</span></div></div><div className="wrap catalogue-promises"><span><Layers size={18}/>5 product collections</span><span><Leaf size={18}/>Care in every detail</span><span><PackageCheck size={18}/>Home, hospitality & business</span></div></section>
-<section id="collection" className="wrap advanced-catalogue"><div className="catalogue-intro"><div><span className="eyebrow">FIND YOUR EVERYDAY</span><h2>A little care.<br/><em>In every collection.</em></h2></div><p>Explore our range, choose your format and<br/>tell us what your space needs.</p></div><div className="catalogue-layout"><aside className="catalogue-sidebar"><h3><SlidersHorizontal size={18}/>Browse collections</h3><div className="catalogue-categories">{categories.map(c=><button key={c} onClick={()=>setFilter(c)} aria-pressed={filter===c}>{c}<span>{c==='All products'?products.length:products.filter(p=>p.category===c).length}</span></button>)}</div><div className="sidebar-note"><img src="/images/velora-logo.png" alt="Velora — Gentle by nature"/><h3>Made for your space.</h3><p>Planning for a café, hotel or workplace? Share your product and quantity requirements.</p><a className="text-link" href={whatsappEnquiry({Enquiry:'Bulk product requirements'})} target="_blank" rel="noopener noreferrer">Discuss a bulk enquiry</a></div></aside><div><div className="catalogue-toolbar"><label className="catalogue-search"><Search size={19}/><input type="search" aria-label="Search products" placeholder="Search products or uses…" value={query} onChange={e=>setQuery(e.target.value)}/></label><label className="catalogue-sort">Sort by<select value={sort} onChange={e=>setSort(e.target.value)}><option value="featured">Featured</option><option value="az">Name: A–Z</option><option value="za">Name: Z–A</option></select></label></div><div className="catalogue-results"><span role="status">{visible.length} {visible.length===1?'collection':'collections'}{filter!=='All products'?' · '+filter:''}</span>{(query||filter!=='All products'||sort!=='featured')&&<button onClick={reset}>Reset filters</button>}</div><div className="product-grid catalogue-products">{visible.map(p=><ProductCard key={p.id} product={p}/>)}</div>{!visible.length&&<div className="catalogue-empty"><Search size={30}/><h3>No matching products</h3><p>Try another name or browse all five collections.</p><button className="outline-button" onClick={reset}>Show all products</button></div>}<p className="catalogue-disclaimer">Product images are illustrative Velora concepts. Packaging, ply and pack quantities are confirmed with your enquiry.</p></div></div><div className="napkin-size-guide"><div><span className="eyebrow">THE RIGHT FIT FOR YOUR TABLE</span><h2>Small details.<br/><em>Six napkin sizes.</em></h2><p>All dimensions are in centimetres. Select a size to include it in your enquiry.</p></div><div className="size-guide-options">{napkinSizes.map(s=><a key={s} href={whatsappEnquiry({Product:'Tissue Napkins',Size:s+' cm'})} target="_blank" rel="noopener noreferrer"><Layers size={24}/><strong>{s}<small>cm</small></strong><span>Enquire on WhatsApp</span></a>)}</div></div></section><CTA/></>
+
+const catalogueCrumbs = [{ label: 'Home', to: '/' }, { label: 'Products' }];
+const categories = [...new Set(products.map(product => product.category))];
+
+export default function Products() {
+  const [params, setParams] = useSearchParams();
+  const requestedCategory = params.get('category')?.replace(' and ', ' & ').toLowerCase();
+  const category = categories.find(value => value.toLowerCase() === requestedCategory) || '';
+  const [query, setQuery] = useState('');
+  const [sort, setSort] = useState('featured');
+  const visible = products.filter(product => {
+    const matchesCategory = !category || product.category === category;
+    const searchable = [product.name, product.category, ...product.uses, ...(product.sizes || []), ...(product.variants || []).map(variant => variant.name)].join(' ').toLowerCase();
+    return matchesCategory && searchable.includes(query.trim().toLowerCase());
+  });
+  if (sort !== 'featured') visible.sort((a, b) => sort === 'az' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name));
+
+  function reset() {
+    setParams({}, { replace: true, preventScrollReset: true });
+    setQuery('');
+    setSort('featured');
+  }
+
+  return (
+    <>
+      <section className="catalogue-banner">
+        <div className="wrap">
+          <Breadcrumbs items={catalogueCrumbs} />
+          <div className="story-grid">
+            <SectionHeading as="h1" eyebrow="The Velora collection" title={<>Everyday essentials.<br /><em>Exceptionally crafted.</em></>}>
+              Explore five tissue and hygiene essentials for personal care, hospitality and shared spaces.
+            </SectionHeading>
+            <figure>
+              <BrandImage asset="hero" alt="Illustrative composition of Velora tissues and toilet rolls" sizes="(max-width: 760px) 92vw, 45vw" campaign priority />
+              <figcaption>Illustrative product styling</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+      <section className="wrap section-space catalogue-list" aria-labelledby="catalogue-title">
+        <h2 id="catalogue-title">Explore the range</h2>
+        <div className="catalogue-controls">
+          <fieldset className="filters">
+            <legend className="visually-hidden">Filter by category</legend>
+            {['', ...categories].map(value => (
+              <button type="button" key={value} aria-pressed={category === value} onClick={() => setParams(value ? { category: value } : {}, { replace: true, preventScrollReset: true })}>
+                {value || 'All products'}
+              </button>
+            ))}
+          </fieldset>
+          <div className="catalogue-tools">
+            <label><span className="visually-hidden">Search products or uses</span><input type="search" placeholder="Search products or uses" value={query} onChange={event => setQuery(event.target.value)} /></label>
+            <label><span className="visually-hidden">Sort products</span><select value={sort} onChange={event => setSort(event.target.value)}>
+              <option value="featured">Featured order</option><option value="az">Name A–Z</option><option value="za">Name Z–A</option>
+            </select></label>
+          </div>
+        </div>
+        <p className="fine" role="status">{visible.length} {visible.length === 1 ? 'product' : 'products'}</p>
+        {visible.length ? <div className="catalogue-grid">{visible.map(product => <CatalogueCard key={product.id} product={product} />)}</div> : <div className="catalogue-empty"><h3>No matching products</h3><button className="outline-button" onClick={reset}>Show all products</button></div>}
+      </section>
+      <BusinessClosing />
+    </>
+  );
 }
-export function ProductDetail(){const{id}=useParams();const p=products.find(p=>p.id===id);return p?<ProductInformation key={p.id} product={p}/>:<section className="wrap page-banner"><h1>Product not found</h1><Link to="/products">Browse the collection</Link></section>}
-function ProductInformation({product:p}){const[size,setSize]=useState(p.sizes?.[0]||'');const enquiry=whatsappEnquiry({Product:p.name,Size:size?size+' cm':''});return <><section className="wrap product-detail enhanced-detail"><div><Link className="text-link" to="/products">Back to collection</Link><ProductVisual type={p.visual}/><p className="fine">Illustrative Velora product concept. Final packaging may vary.</p></div><div><span className="eyebrow">{p.category}</span><h1>{p.name}</h1><p>{p.description}</p><div className="product-use-tags">{p.uses.map(u=><span key={u}>{u}</span>)}</div>{p.sizes&&<fieldset className="detail-sizes"><legend>Choose your sheet size <span>(cm)</span></legend>{p.sizes.map(s=><button type="button" key={s} onClick={()=>setSize(s)} aria-pressed={size===s}>{s}</button>)}<p>Selected: {size} cm</p></fieldset>}<h3>Product specifications</h3><dl>{Object.entries(p.specs).map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl><a className="button" href={enquiry} target="_blank" rel="noopener noreferrer">Enquire on WhatsApp</a><p className="detail-enquiry-note">Include your quantity and packaging requirements with your enquiry.</p></div></section><section className="wrap related-products"><span className="eyebrow">MORE EVERYDAY CARE</span><h2>Complete your essentials.</h2><div className="product-grid">{products.filter(x=>x.id!==p.id).slice(0,3).map(x=><ProductCard key={x.id} product={x}/>)}</div></section></>}
+
+export function ProductDetail() {
+  const { id } = useParams();
+  const { search, hash } = useLocation();
+  const product = findProduct(id);
+  if (!product) return <section className="wrap page-banner"><h1>Product not found</h1><Link className="text-link" to="/products">Browse the collection</Link></section>;
+  if (id === product.legacyId) return <Navigate replace to={{ pathname: productPath(product), search, hash }} />;
+  return <ProductInformation key={product.id + search} product={product} selection={new URLSearchParams(search)} />;
+}
+
+function ProductInformation({ product, selection }) {
+  const [size, setSize] = useState(product.sizes?.find(option => option === selection.get('size')) || product.sizes?.[0] || '');
+  const [variantId, setVariant] = useState(selection.get('variant'));
+  const variant = product.variants?.find(item => item.id === variantId);
+  const related = product.relatedIds.map(findProduct).filter(Boolean);
+  const specs = { ...product.specs, ...variant?.specs };
+  const packaging = variant?.packaging || product.packaging;
+  const hasSizeGuide = product.id === 'tissue-napkins';
+  const whatsapp = productWhatsAppEnquiry(product, { size, variant });
+
+  return (
+    <div className="wrap product-page">
+      <Breadcrumbs items={[catalogueCrumbs[0], { label: 'Products', to: '/products' }, { label: product.name }]} />
+      <section className="product-detail">
+        <ProductGallery product={product} />
+        <div>
+          <p className="eyebrow">{product.category}</p>
+          <h1>{product.name}</h1>
+          <p className="detail-headline">{product.description}</p>
+          {hasSizeGuide ? <a className="text-link" href="#napkin-guide-title">Compare sheet sizes</a> : <>
+            <ProductOptions product={product} size={size} setSize={setSize} variant={variant} setVariant={setVariant} />
+            <div className="actions product-detail-actions">
+            <a className="button" href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp Enquiry</a>
+            <Link className="text-link" to={enquiryPath({ product, size, variant: variant?.id, intent: 'product' })}>Enquiry form</Link>
+            </div>
+          </>}
+        </div>
+      </section>
+      {hasSizeGuide && <NapkinSizeGuide product={product} size={size} setSize={setSize} variant={variant} setVariant={setVariant} />}
+      <section className="detail-facts">
+        <div>
+          <h2>Where it fits</h2>
+          <p>{product.details}</p>
+          <ul className="application-list">{product.uses.map(use => <li key={use}>{use}</li>)}</ul>
+        </div>
+        <div>
+          <h2>Specifications &amp; packaging</h2>
+          <ProductSpecs specs={specs} />
+          {packaging && <p>{packaging}</p>}
+          <p className="fine">Confirm ply and pack quantities with Velora when ordering.{!packaging && ' Final packaging can also be confirmed with our team.'}</p>
+          {product.datasheetUrl && <a className="text-link" href={product.datasheetUrl} download>Download datasheet</a>}
+        </div>
+      </section>
+      <section className="catalogue-business">
+        <div>
+          <h2>Bulk orders</h2>
+          <p>{product.bulkOrder || 'Share your estimated quantity and delivery location for pricing and availability.'}</p>
+        </div>
+        <Link className="text-link" to={enquiryPath({ product, size, variant: variant?.id, intent: 'bulk' })}>Request bulk pricing</Link>
+      </section>
+      <section className="section-space related-products">
+        <h2>Related essentials</h2>
+        <div className="collection-grid">{related.map(item => <ProductCard key={item.id} product={item} />)}</div>
+      </section>
+    </div>
+  );
+}

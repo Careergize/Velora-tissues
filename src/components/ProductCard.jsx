@@ -1,9 +1,39 @@
 import { Link } from 'react-router-dom';
-import {whatsappEnquiry} from '../utils/whatsapp';
-const positions={box:'0% 0%',roll:'50% 0%',napkin:'0% 100%'};
-export function ProductVisual({type='roll',hero=false}){
-const special=type==='mfold';
-const dedicated=type==='box'?'/images/velora-facial-tissues.png':type==='wipes'?'/images/velora-wet-wipes.png':type==='napkin'?'/images/velora-tissue-napkins.png':type==='mfold'?'/images/velora-m-fold-tissues.png':type==='roll'?'/images/velora-toilet-rolls.png':'';
-const image=dedicated||'';
-return <div className={'product-visual catalogue-art '+type+(hero?' hero-product':'')} role="img" aria-label={'Illustrative Velora '+({wipes:'wet wipes',mfold:'M fold tissues',box:'facial tissues',roll:'toilet rolls',napkin:'tissue napkins'}[type]||'tissue product')+' concept'} style={{backgroundImage:dedicated?`url('${image}')`:special?`url('/images/velora-wipes-mfold.png')`:hero?`url('/images/velora-hero.png')`:`url('/images/velora-collection.png')`,backgroundSize:dedicated?'contain':special?'200% 100%':hero?'cover':'300% 200%',backgroundRepeat:dedicated?'no-repeat':'repeat',backgroundPosition:dedicated?'center':special?'100% 50%':hero?'center':positions[type]||positions.roll}}>{dedicated?null:<span className="product-brand"><img src="/images/velora-logo.png" alt=""/></span>}</div>}
-export default function ProductCard({product:p}){return <article className="product-card"><Link to={'/products/'+p.id} className="product-image" aria-label={'Explore '+p.name}><ProductVisual type={p.visual}/><span className="product-format">{p.sizes?'6 sizes · cm':'Velora essentials'}</span></Link><span className="eyebrow">{p.category}</span><h3><Link to={'/products/'+p.id}>{p.name}</Link></h3><p>{p.description}</p>{p.sizes&&<div className="card-sizes" aria-label="Available sizes in centimetres">{p.sizes.map(s=><span key={s}>{s} cm</span>)}</div>}<div className="card-actions"><Link className="text-link" to={'/products/'+p.id}>View details</Link><a className="product-enquire" href={whatsappEnquiry({Product:p.name})} target="_blank" rel="noopener noreferrer" aria-label={'Enquire about '+p.name+' on WhatsApp'}>WhatsApp enquiry</a></div></article>}
+import { productPath } from '../data/products';
+import { brandImageSources, campaignWidths } from '../data/brandImages';
+
+export function BrandImage({ asset, alt, sizes, className, campaign = false, priority = false, height = campaign ? 640 : 540 }) {
+  const widths = campaign ? campaignWidths : [480, 960];
+  return (
+    <img
+      className={className}
+      src={'/images/velora-' + asset + '-960.webp'}
+      srcSet={brandImageSources(asset, widths)}
+      sizes={sizes}
+      width={960}
+      height={height}
+      alt={alt}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : undefined}
+      decoding="async"
+    />
+  );
+}
+
+export default function ProductCard({ product, sizes = '(max-width: 640px) 92vw, (max-width: 980px) 46vw, 30vw' }) {
+  return (
+    <article className="product-card">
+      <Link className="product-link" to={productPath(product)}>
+        <div className="product-image">
+          <BrandImage asset={product.primaryImage} alt="" sizes={sizes} />
+        </div>
+        <span className="fine preview-image-note">Illustrative packaging</span>
+        <div className="product-title">
+          <h3>{product.name}</h3>
+          <span aria-hidden="true">↗</span>
+        </div>
+      </Link>
+      <p>{product.preview}</p>
+    </article>
+  );
+}

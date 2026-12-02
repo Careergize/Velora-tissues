@@ -1,1 +1,13 @@
-import{motion,useReducedMotion}from'framer-motion';export function Reveal({children,className=''}){const reduced=useReducedMotion();return <motion.div className={className} initial={reduced?false:{opacity:0,y:22}} whileInView={{opacity:1,y:0}} viewport={{once:true,amount:.12}} transition={{duration:.65}}>{children}</motion.div>}export default function SectionHeading({eyebrow,title,children}){return <Reveal className="section-heading"><span className="eyebrow">{eyebrow}</span><h2>{title}</h2>{children&&<p>{children}</p>}</Reveal>}
+export function Reveal({ children, className = '' }) {
+  return <div className={className}>{children}</div>;
+}
+
+export default function SectionHeading({ eyebrow, title, children, as: Heading = 'h2' }) {
+  return (
+    <div className="section-heading">
+      {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+      <Heading>{title}</Heading>
+      {children && <p>{children}</p>}
+    </div>
+  );
+}
