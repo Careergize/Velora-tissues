@@ -38,8 +38,23 @@ export default function NapkinSizeGuide({ product, size, setSize, variant, setVa
     <section className="napkin-guide" aria-labelledby="napkin-guide-title">
       <SizeDiagram sizes={product.sizes} selected={size} />
       <div className="napkin-guide-copy">
+        <p className="eyebrow">Find your perfect fit</p>
         <h2 id="napkin-guide-title">One essential.<br /><em>Six dimensions.</em></h2>
-        <p>Compare sheet widths and heights, then choose a size for your enquiry.</p>
+        <p>Explore our range of napkin sizes to suit your requirements.</p>
+        <fieldset className="mobile-napkin-sizes">
+          <legend className="visually-hidden">Choose a sheet size</legend>
+          {product.sizes.map(option => {
+            const [width, height] = option.split(' × ').map(Number);
+            return (
+              <button key={option} type="button" aria-pressed={size === option} onClick={() => setSize(option)}>
+                <svg viewBox="0 0 40 36" aria-hidden="true" focusable="false">
+                  <rect x={(40 - width) / 2} y={(36 - height) / 2} width={width} height={height} />
+                </svg>
+                {option} cm
+              </button>
+            );
+          })}
+        </fieldset>
         <ProductOptions product={product} size={size} setSize={setSize} variant={variant} setVariant={setVariant} />
         <p className="fine napkin-selection" role="status">Selected sheet size: <strong>{size} cm</strong></p>
         <div className="actions">

@@ -60,7 +60,7 @@ export default function App() {
       <a className="skip-link" href="#main">Skip to content</a>
       <Navbar />
       <main id="main" ref={main} tabIndex={-1}>
-        <Suspense fallback={<p className="wrap page-banner" role="status">Loading page…</p>}>
+        <Suspense fallback={<p className="wrap page-banner route-loading" role="status">Loading page…</p>}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/products" element={<Products />} />

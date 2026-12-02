@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom';
 import { productPath } from '../data/products';
-import { brandImageSources, campaignWidths } from '../data/brandImages';
+import { brandImageSources, campaignWidths, mobileCampaignMedia, mobileCampaignWidths } from '../data/brandImages';
 
 export function BrandImage({ asset, alt, sizes, className, campaign = false, priority = false, height = campaign ? 640 : 540 }) {
   const widths = campaign ? campaignWidths : [480, 960];
-  return (
+  const image = (
     <img
       className={className}
       src={'/images/velora-' + asset + '-960.webp'}
@@ -17,6 +17,13 @@ export function BrandImage({ asset, alt, sizes, className, campaign = false, pri
       fetchPriority={priority ? 'high' : undefined}
       decoding="async"
     />
+  );
+  if (!campaign) return image;
+  return (
+    <picture>
+      <source media={mobileCampaignMedia} srcSet={brandImageSources(asset, mobileCampaignWidths)} sizes={sizes} />
+      {image}
+    </picture>
   );
 }
 

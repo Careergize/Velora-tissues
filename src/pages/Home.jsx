@@ -54,7 +54,7 @@ export default function Home() {
           <Link className="text-link" to="/products">View all products</Link>
         </div>
         <div className="collection-grid editorial-grid">
-          {products.map((product, index) => <ProductCard key={product.id} product={product} sizes={index < 2 ? '(max-width: 540px) 92vw, 46vw' : '(max-width: 540px) 92vw, (max-width: 760px) 46vw, 30vw'} />)}
+          {products.map((product, index) => <ProductCard key={product.id} product={product} sizes={index === 0 ? '(max-width: 540px) 92vw, 46vw' : index === 1 ? '46vw' : '(max-width: 760px) 46vw, 30vw'} />)}
         </div>
       </section>
 

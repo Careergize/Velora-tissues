@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
 import { metadata, metaTags, origin, sitePages } from './src/data/seo.js';
-import { brandImageSources, campaignWidths, homeCampaignSizes } from './src/data/brandImages.js';
+import { brandImageSources, campaignWidths, homeCampaignSizes, mobileCampaignMedia, mobileCampaignWidths } from './src/data/brandImages.js';
 
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
@@ -17,7 +17,8 @@ function routeMetadata() {
         const tags = [
           '<title>' + escape(meta.title) + '</title>',
           ...(path === '/' ? [
-            '<link rel="preload" as="image" fetchpriority="high" imagesrcset="' + brandImageSources('hero', campaignWidths) + '" imagesizes="' + homeCampaignSizes + '">',
+            '<link rel="preload" as="image" fetchpriority="high" media="' + mobileCampaignMedia + '" imagesrcset="' + brandImageSources('hero', mobileCampaignWidths) + '" imagesizes="' + homeCampaignSizes + '">',
+            '<link rel="preload" as="image" fetchpriority="high" media="not all and ' + mobileCampaignMedia + '" imagesrcset="' + brandImageSources('hero', campaignWidths) + '" imagesizes="' + homeCampaignSizes + '">',
           ] : []),
           ...metaTags(meta).filter(([, , value]) => value).map(([attr, name, value]) => '<meta ' + attr + '="' + name + '" content="' + escape(value) + '">'),
           '<link rel="canonical" href="' + meta.canonical + '">',

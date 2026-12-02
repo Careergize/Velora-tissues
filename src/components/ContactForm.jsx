@@ -33,6 +33,7 @@ function EnquiryFields({ params }) {
 
   function submit(event) {
     event.preventDefault();
+    if (preparedUrl) return;
     const fields = Object.fromEntries(new FormData(event.currentTarget));
     fields['Enquiry type'] = enquiryTypes[fields['Enquiry type']];
     fields.Product = product?.name || '';
@@ -61,7 +62,7 @@ function EnquiryFields({ params }) {
         <label className="full">Additional requirements<textarea name="Message" maxLength={1000} rows={4} placeholder="Tell us about your preferred packaging, delivery needs or questions." /></label>
       </div>
       <p className="fine">Review your details in WhatsApp and tap Send to complete your enquiry.</p>
-      <button className="button" type="submit">Continue to WhatsApp</button>
+      <button className="button" type="submit" disabled={Boolean(preparedUrl)}>Continue to WhatsApp</button>
       <div className="form-status" role="status">{preparedUrl && <>Your message is ready. <a className="text-link" href={preparedUrl}>Open it in WhatsApp</a>.</>}</div>
     </form>
   );
